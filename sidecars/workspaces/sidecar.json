@@ -1,0 +1,25 @@
+{
+  "command": "node",
+  "args": [
+    "../../sidecar.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "CoStaff Workspace",
+  "description": "Opens open-x workspaces in a tab: starts each workspace's dev server and shows it.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "CoStaff Workspace",
+    "views": [
+      {
+        "title": "CoStaff Workspace",
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE"
+      },
+      {
+        "title": "CoStaff Workspace",
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_FULL_PANE"
+      }
+    ]
+  }
+}

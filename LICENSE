@@ -1,0 +1,28 @@
+CoStaff Workspace License
+
+Copyright (c) 2026 Liu Yu-Wei (Simon Liu), d/b/a CoStaff. All rights reserved.
+
+This software (CoStaff Workspace, including its VS Code extension and its
+Antigravity App plugin) is proprietary. It is not open source. "CoStaff" is
+the brand under which the copyright holder above distributes it.
+
+You may install and use it, free of charge, for any purpose, personal or
+commercial, as distributed by the copyright holder through the Visual Studio
+Marketplace, Open VSX or another channel the copyright holder provides.
+
+You may not, without the copyright holder's written permission:
+- copy, modify, merge, publish, distribute, sublicense or sell the software
+  or any part of its source code, other than the copies an installation makes;
+- publish a modified version, or a work derived from it;
+- use the CoStaff name or logo.
+
+The open-x frameworks a workspace uses (open-doc, open-dashboard, open-slide,
+open-spreadsheet, open-design-frame and others) are separate software under
+their own licenses; this license does not cover them.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
