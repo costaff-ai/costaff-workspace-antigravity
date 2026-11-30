@@ -384,6 +384,31 @@ export class Servers {
     return (await entry.proxy).url;
   }
 
+  /**
+   * Turns a Word file into a document with the workspace's own `open-doc import` (the same
+   * import its MCP server offers). `relFile` is inside the workspace. Resolves with the new
+   * document's id, or rejects with the CLI's last lines.
+   */
+  async importDoc(dir, framework, relFile, { timeoutMs = 120_000 } = {}) {
+    const cli = workspaceCli(dir, framework);
+    if (!cli) throw Object.assign(new Error('not_installed'), { code: 'not_installed' });
+    const env = { ...process.env, PATH: await this.pathFor(), FORCE_COLOR: '0', NO_COLOR: '1' };
+    const child = launch(cli, ['import', relFile], { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const tail = new Tail();
+    child.stdout.on('data', (c) => tail.push(c));
+    child.stderr.on('data', (c) => tail.push(c));
+    const code = await new Promise((resolve) => {
+      const timer = setTimeout(() => child.kill(), timeoutMs);
+      child.on('error', (e) => { tail.push(`${e.message}\n`); });
+      child.on('close', (c) => { clearTimeout(timer); resolve(c); });
+    });
+    const out = tail.text(60);
+    // "✓ <title> → docs/<id>/index.tsx (n blocks)"
+    const id = out.match(/→\s*docs[\\/]([^\\/\s]+)[\\/]/)?.[1];
+    if (code !== 0 || !id) throw Object.assign(new Error('import_failed'), { code: 'import_failed', log: out });
+    return { id, warnings: out.split('\n').filter((l) => /^\s*!/.test(l)).map((l) => l.replace(/^\s*!\s*/, '')) };
+  }
+
   stop(dir) {
     const entry = this.running.get(dir);
     if (!entry) return;

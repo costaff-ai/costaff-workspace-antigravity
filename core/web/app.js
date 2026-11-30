@@ -15,20 +15,26 @@ function pickLocale(tag) {
   if (t.startsWith('ko')) return 'ko';
   return 'en';
 }
-const LOCALE = pickLocale(navigator.language);
+// `lang=`: the host's choice (VS Code's costaffWorkspace.language), else the host's own language.
+const LOCALE = pickLocale(new URLSearchParams(location.search).get('lang') || navigator.language);
 /** The system's file manager, by name, for "Reveal in …". */
 const os = /Windows/i.test(navigator.userAgent) ? 'win' : /Mac/i.test(navigator.userAgent) ? 'mac' : 'linux';
 const I18N = {
   'zh-TW': {
       add: '加入', search: '搜尋，或貼上資料夾路徑', searchShort: '搜尋', menu: '篩選與重新整理', none: '還沒有工作區', noMatch: '沒有符合的工作區',
       all: '全部', running: '執行中', inProject: '目前專案', kinds: { 'open-doc': '文件', 'open-dashboard': '儀表板', 'open-slide': '簡報', 'open-spreadsheet': '試算表', 'open-design-frame': '設計稿' },
+      importing: { menu: '匯入 Word 檔…', busy: '正在匯入 {name}…', done: '已匯入', doneWarn: '已匯入，{n} 項 Word 內容無法保留', failed: '匯入失敗，查看紀錄了解原因', drop: '放開即匯入成文件' },
+      items: { show: '顯示內容', hide: '收起內容', none: '還沒有內容', all: '顯示全部 {n} 個', updated: '剛剛更新', updates: '{n} 個更新' },
+      views: { time: '依時間', folders: '依資料夾' },
       groups: { running: '執行中', today: '今天', week: '本週', month: '本月', older: '更早' },
       start: '建立第一個工作區', askAgent: '或請你的 agent', agentPrompt: '用 open-spreadsheet 建立一個試算表工作區，做一份這個月的預算', addFolder: '加入既有資料夾', byHand: '用指令建立', copy: '複製', copied: '已複製',
       install: '安裝套件', installing: (m) => `${m} install 執行中…`, installFailed: '安裝沒有完成',
+      manage: {rename: "重新命名…", renameTitle: "重新命名工作區", renameLabel: "新的資料夾名稱", trash: "移到垃圾桶…", trashTitle: "要把「{name}」移到垃圾桶嗎？", trashBody: "整個資料夾會移到垃圾桶，之後可以從垃圾桶還原。", ok: "確定", cancel: "取消", renamed: "已重新命名", trashed: "已移到垃圾桶"},
       more: '更多動作', open: '打開', openFolder: '在 VS Code 開啟資料夾', copyPath: '複製資料夾路徑', pathCopied: '已複製路徑', reveal: { mac: '在 Finder 顯示', win: '在檔案總管顯示', linux: '在檔案管理員顯示' }[os], stopServer: '停止伺服器', showLog: '查看紀錄', removeFromList: '從清單移除', close: '關閉', noLog: '還沒有輸出',
       newVersion: (v) => `有新版 ${v}`, updateTo: (name, from, to) => `把 ${name} 從 ${from} 更新到 ${to}`, updating: (name, to) => `更新 ${name} 到 ${to}…`, updateFailed: '更新沒有完成',
       back: '返回', zoomIn: '放大', zoomOut: '縮小', zoomReset: '恢復 100%', reload: '重新整理', external: '在瀏覽器開啟', remove: '移除', starting: '啟動中…', retry: '再試一次',
       errors: {
+        no_trash: "這台電腦無法移到垃圾桶，請在檔案總管刪除",
         bad_path: '請輸入完整路徑', missing: '找不到這個資料夾', not_workspace: '這不是 open-x 工作區',
         not_installed: '這個工作區還沒安裝套件', failed: '伺服器沒有啟動', not_listed: '找不到這個工作區',
         no_package_manager: '找不到 pnpm 或 npm：請先安裝 Node.js',
@@ -57,13 +63,18 @@ const I18N = {
   'zh-CN': {
       add: '添加', search: '搜索，或粘贴文件夹路径', searchShort: '搜索', menu: '筛选与刷新', none: '还没有工作区', noMatch: '没有匹配的工作区',
       all: '全部', running: '运行中', inProject: '当前项目', kinds: { 'open-doc': '文档', 'open-dashboard': '仪表板', 'open-slide': '幻灯片', 'open-spreadsheet': '表格', 'open-design-frame': '设计稿' },
+      importing: { menu: '导入 Word 文件…', busy: '正在导入 {name}…', done: '已导入', doneWarn: '已导入，{n} 项 Word 内容无法保留', failed: '导入失败，查看日志了解原因', drop: '松开即导入为文档' },
+      items: { show: '显示内容', hide: '收起内容', none: '还没有内容', all: '显示全部 {n} 个', updated: '刚刚更新', updates: '{n} 个更新' },
+      views: { time: '按时间', folders: '按文件夹' },
       groups: { running: '运行中', today: '今天', week: '本周', month: '本月', older: '更早' },
       start: '创建第一个工作区', askAgent: '或让你的 agent 来做', agentPrompt: '用 open-spreadsheet 创建一个表格工作区，做一份这个月的预算', addFolder: '添加已有文件夹', byHand: '用命令创建', copy: '复制', copied: '已复制',
       install: '安装依赖', installing: (m) => `正在运行 ${m} install…`, installFailed: '安装没有完成',
+      manage: {rename: "重命名…", renameTitle: "重命名工作区", renameLabel: "新的文件夹名称", trash: "移到废纸篓…", trashTitle: "要把“{name}”移到废纸篓吗？", trashBody: "整个文件夹会移到废纸篓，之后可以从废纸篓还原。", ok: "确定", cancel: "取消", renamed: "已重命名", trashed: "已移到废纸篓"},
       more: '更多操作', open: '打开', openFolder: '在 VS Code 中打开文件夹', copyPath: '复制文件夹路径', pathCopied: '已复制路径', reveal: { mac: '在访达中显示', win: '在文件资源管理器中显示', linux: '在文件管理器中显示' }[os], stopServer: '停止服务器', showLog: '查看日志', removeFromList: '从列表中移除', close: '关闭', noLog: '还没有输出',
       newVersion: (v) => `有新版本 ${v}`, updateTo: (name, from, to) => `把 ${name} 从 ${from} 更新到 ${to}`, updating: (name, to) => `正在更新 ${name} 到 ${to}…`, updateFailed: '更新没有完成',
       back: '返回', zoomIn: '放大', zoomOut: '缩小', zoomReset: '恢复 100%', reload: '刷新', external: '在浏览器中打开', remove: '移除', starting: '启动中…', retry: '重试',
       errors: {
+        no_trash: "这台电脑无法移到废纸篓，请在文件管理器中删除",
         bad_path: '请输入完整路径', missing: '找不到这个文件夹', not_workspace: '这不是 open-x 工作区',
         not_installed: '这个工作区还没有安装依赖', failed: '服务器没有启动', not_listed: '找不到这个工作区',
         no_package_manager: '找不到 pnpm 或 npm：请先安装 Node.js',
@@ -92,13 +103,18 @@ const I18N = {
   ja: {
       add: '追加', search: '検索、またはフォルダーのパスを貼り付け', searchShort: '検索', menu: '絞り込みと再読み込み', none: 'ワークスペースはまだありません', noMatch: '一致するワークスペースはありません',
       all: 'すべて', running: '実行中', inProject: 'このプロジェクト', kinds: { 'open-doc': 'ドキュメント', 'open-dashboard': 'ダッシュボード', 'open-slide': 'スライド', 'open-spreadsheet': 'シート', 'open-design-frame': 'デザイン' },
+      importing: { menu: 'Word ファイルを取り込む…', busy: '{name} を取り込み中…', done: '取り込みました', doneWarn: '取り込みました（Word の {n} 項目は保持できません）', failed: '取り込みに失敗しました。ログを確認してください', drop: 'ドロップしてドキュメントに取り込む' },
+      items: { show: '中身を表示', hide: '中身を隠す', none: 'まだ何もありません', all: 'すべて表示（{n} 件）', updated: '更新あり', updates: '{n} 件の更新' },
+      views: { time: '日付順', folders: 'フォルダ別' },
       groups: { running: '実行中', today: '今日', week: '今週', month: '今月', older: 'それ以前' },
       start: '最初のワークスペースを作成', askAgent: 'またはエージェントに頼む', agentPrompt: 'open-spreadsheet で今月の予算表のワークスペースを作って', addFolder: '既存のフォルダーを追加', byHand: 'コマンドで作成', copy: 'コピー', copied: 'コピーしました',
       install: 'パッケージをインストール', installing: (m) => `${m} install を実行中…`, installFailed: 'インストールが完了しませんでした',
+      manage: {rename: "名前を変更…", renameTitle: "ワークスペースの名前を変更", renameLabel: "新しいフォルダー名", trash: "ゴミ箱に入れる…", trashTitle: "「{name}」をゴミ箱に入れますか？", trashBody: "フォルダー全体がゴミ箱に移動します。あとでゴミ箱から戻せます。", ok: "OK", cancel: "キャンセル", renamed: "名前を変更しました", trashed: "ゴミ箱に入れました"},
       more: 'その他の操作', open: '開く', openFolder: 'VS Code でフォルダーを開く', copyPath: 'フォルダーのパスをコピー', pathCopied: 'パスをコピーしました', reveal: { mac: 'Finder で表示', win: 'エクスプローラーで表示', linux: 'ファイルマネージャーで開く' }[os], stopServer: 'サーバーを停止', showLog: 'ログを表示', removeFromList: '一覧から削除', close: '閉じる', noLog: 'まだ出力はありません',
       newVersion: (v) => `新しいバージョン ${v}`, updateTo: (name, from, to) => `${name} を ${from} から ${to} に更新`, updating: (name, to) => `${name} を ${to} に更新中…`, updateFailed: '更新が完了しませんでした',
       back: '戻る', zoomIn: '拡大', zoomOut: '縮小', zoomReset: '100% に戻す', reload: '再読み込み', external: 'ブラウザーで開く', remove: '削除', starting: '起動中…', retry: '再試行',
       errors: {
+        no_trash: "このコンピュータではゴミ箱に入れられません。ファイルマネージャーで削除してください",
         bad_path: 'フルパスを入力してください', missing: 'このフォルダーが見つかりません', not_workspace: 'open-x のワークスペースではありません',
         not_installed: 'このワークスペースのパッケージはまだインストールされていません', failed: 'サーバーが起動しませんでした', not_listed: 'このワークスペースが見つかりません',
         no_package_manager: 'pnpm も npm も見つかりません。先に Node.js をインストールしてください',
@@ -127,13 +143,18 @@ const I18N = {
   ko: {
       add: '추가', search: '검색하거나 폴더 경로 붙여넣기', searchShort: '검색', menu: '필터 및 새로고침', none: '아직 워크스페이스가 없습니다', noMatch: '일치하는 워크스페이스가 없습니다',
       all: '전체', running: '실행 중', inProject: '현재 프로젝트', kinds: { 'open-doc': '문서', 'open-dashboard': '대시보드', 'open-slide': '슬라이드', 'open-spreadsheet': '시트', 'open-design-frame': '디자인' },
+      importing: { menu: 'Word 파일 가져오기…', busy: '{name} 가져오는 중…', done: '가져왔습니다', doneWarn: '가져왔습니다. Word 항목 {n}개는 유지되지 않습니다', failed: '가져오지 못했습니다. 로그를 확인하세요', drop: '놓으면 문서로 가져옵니다' },
+      items: { show: '내용 보기', hide: '내용 접기', none: '아직 내용이 없습니다', all: '모두 보기 ({n}개)', updated: '방금 업데이트', updates: '업데이트 {n}개' },
+      views: { time: '시간순', folders: '폴더별' },
       groups: { running: '실행 중', today: '오늘', week: '이번 주', month: '이번 달', older: '이전' },
       start: '첫 워크스페이스 만들기', askAgent: '또는 에이전트에게 부탁하기', agentPrompt: 'open-spreadsheet로 이번 달 예산표 워크스페이스를 만들어 줘', addFolder: '기존 폴더 추가', byHand: '명령어로 만들기', copy: '복사', copied: '복사됨',
       install: '패키지 설치', installing: (m) => `${m} install 실행 중…`, installFailed: '설치가 완료되지 않았습니다',
+      manage: {rename: "이름 변경…", renameTitle: "워크스페이스 이름 변경", renameLabel: "새 폴더 이름", trash: "휴지통으로 이동…", trashTitle: "\"{name}\"을(를) 휴지통으로 옮길까요?", trashBody: "폴더 전체가 휴지통으로 이동합니다. 나중에 휴지통에서 되돌릴 수 있습니다.", ok: "확인", cancel: "취소", renamed: "이름을 변경했습니다", trashed: "휴지통으로 옮겼습니다"},
       more: '더 보기', open: '열기', openFolder: 'VS Code에서 폴더 열기', copyPath: '폴더 경로 복사', pathCopied: '경로를 복사했습니다', reveal: { mac: 'Finder에서 보기', win: '파일 탐색기에서 보기', linux: '파일 관리자에서 열기' }[os], stopServer: '서버 중지', showLog: '로그 보기', removeFromList: '목록에서 제거', close: '닫기', noLog: '아직 출력이 없습니다',
       newVersion: (v) => `새 버전 ${v}`, updateTo: (name, from, to) => `${name}을(를) ${from}에서 ${to}(으)로 업데이트`, updating: (name, to) => `${name}을(를) ${to}(으)로 업데이트 중…`, updateFailed: '업데이트가 완료되지 않았습니다',
       back: '뒤로', zoomIn: '확대', zoomOut: '축소', zoomReset: '100%로 되돌리기', reload: '새로고침', external: '브라우저에서 열기', remove: '제거', starting: '시작 중…', retry: '다시 시도',
       errors: {
+        no_trash: "이 컴퓨터에서는 휴지통으로 옮길 수 없습니다. 파일 관리자에서 삭제하세요",
         bad_path: '전체 경로를 입력하세요', missing: '이 폴더를 찾을 수 없습니다', not_workspace: 'open-x 워크스페이스가 아닙니다',
         not_installed: '이 워크스페이스는 아직 패키지가 설치되지 않았습니다', failed: '서버가 시작되지 않았습니다', not_listed: '이 워크스페이스를 찾을 수 없습니다',
         no_package_manager: 'pnpm이나 npm을 찾을 수 없습니다. 먼저 Node.js를 설치하세요',
@@ -162,13 +183,18 @@ const I18N = {
   en: {
       add: 'Add', search: 'Search, or paste a folder path', searchShort: 'Search', menu: 'Filter and reload', none: 'No workspaces yet', noMatch: 'No matching workspaces',
       all: 'All', running: 'Running', inProject: 'This project', kinds: { 'open-doc': 'Docs', 'open-dashboard': 'Dashboards', 'open-slide': 'Slides', 'open-spreadsheet': 'Sheets', 'open-design-frame': 'Designs' },
+      importing: { menu: 'Import a Word file…', busy: 'Importing {name}…', done: 'Imported', doneWarn: 'Imported; {n} Word item(s) could not be kept', failed: 'Import failed; see the log for why', drop: 'Drop to import as a document' },
+      items: { show: 'Show contents', hide: 'Hide contents', none: 'Nothing here yet', all: 'Show all {n}', updated: 'Updated just now', updates: '{n} updated' },
+      views: { time: 'By time', folders: 'By folder' },
       groups: { running: 'Running', today: 'Today', week: 'This week', month: 'This month', older: 'Earlier' },
       start: 'Start your first workspace', askAgent: 'Or ask your agent', agentPrompt: 'Create an open-spreadsheet workspace with a budget for this month', addFolder: 'Add an existing folder', byHand: 'Create with a command', copy: 'Copy', copied: 'Copied',
       install: 'Install packages', installing: (m) => `Running ${m} install…`, installFailed: 'The install did not finish',
+      manage: {rename: "Rename…", renameTitle: "Rename workspace", renameLabel: "New folder name", trash: "Move to Trash…", trashTitle: "Move \"{name}\" to the Trash?", trashBody: "The whole folder goes to the Trash, and can be put back from there.", ok: "OK", cancel: "Cancel", renamed: "Renamed", trashed: "Moved to the Trash"},
       more: 'More actions', open: 'Open', openFolder: 'Open folder in VS Code', copyPath: 'Copy folder path', pathCopied: 'Path copied', reveal: { mac: 'Reveal in Finder', win: 'Reveal in File Explorer', linux: 'Open in file manager' }[os], stopServer: 'Stop server', showLog: 'Show log', removeFromList: 'Remove from list', close: 'Close', noLog: 'No output yet',
       newVersion: (v) => `New ${v}`, updateTo: (name, from, to) => `Update ${name} from ${from} to ${to}`, updating: (name, to) => `Updating ${name} to ${to}…`, updateFailed: 'The update did not finish',
       back: 'Back', zoomIn: 'Zoom in', zoomOut: 'Zoom out', zoomReset: 'Reset to 100%', reload: 'Reload', external: 'Open in browser', remove: 'Remove', starting: 'Starting…', retry: 'Try again',
       errors: {
+        no_trash: "This computer cannot move it to the Trash; delete it in your file manager",
         bad_path: 'Enter a full path', missing: 'No such folder', not_workspace: 'Not an open-x workspace',
         not_installed: 'This workspace\'s packages are not installed yet', failed: 'The server did not start', not_listed: 'Unknown workspace',
         no_package_manager: 'No pnpm or npm found: install Node.js first',
@@ -242,6 +268,12 @@ const PATHS = {
   folder: ['M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z'],
   search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M20 20l-4-4'],
   chevron: ['M9 6l6 6-6 6'],
+  pencil: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
+  trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v6', 'M14 11v6'],
+  import: ['M12 4v11', 'M7.5 10.5L12 15l4.5-4.5', 'M5 19h14'],
+  eye: ['M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
+  clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+  tree: ['M5 4v13a2 2 0 0 0 2 2h3', 'M5 9h5', 'M13 7h7', 'M13 12h7', 'M13 17h7'],
   check: ['M5 12.5l4.5 4.5L19 7'],
   alert: ['M12 8v5', 'M12 16.5h.01', 'M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'],
 };
@@ -312,9 +344,9 @@ let inProject = [];
 /** The workspace shown, or null on the list. */
 let current = null;
 
-const take = (w, error) => async () => {
+const take = (w, error, route) => async () => {
   try {
-    openWorkspace(await api('/api/workspaces/add', { path: w.path }));
+    openWorkspace(await api('/api/workspaces/add', { path: w.path }), route);
   } catch (e) {
     if (error) error.textContent = message(e);
   }
@@ -324,6 +356,40 @@ const take = (w, error) => async () => {
 let query = '';
 let filter = 'all';
 const folded = new Set(['older']);
+/** The list as a folder tree (the default) or as time groups; remembered. Folded folders, by path, for this panel. */
+const VIEW_KEY = 'costaff-workspace:view';
+let view = (() => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'time' ? 'time' : 'folders';
+  } catch {
+    return 'folders';
+  }
+})();
+const foldedDirs = new Set();
+/** Workspaces whose items (documents, decks, …) are shown under them, and those items once read. */
+const openRows = new Set();
+const itemsOf = new Map();
+/** Items changed on disk while the list was open (by an agent, or anyone): "path\nid" → when. */
+const fresh = new Map();
+const FRESH_MS = 30 * 60 * 1000;
+const isFresh = (dir, id) => Date.now() - (fresh.get(`${dir}\n${id}`) ?? 0) < FRESH_MS;
+const freshIn = (dir) => [...fresh.entries()].filter(([k, t]) => k.startsWith(`${dir}\n`) && Date.now() - t < FRESH_MS).length;
+// The server watches each workspace whose items were listed and says what changed.
+if (typeof EventSource === 'function' && !SINGLE) {
+  const events = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
+  events.onmessage = (e) => {
+    let d;
+    try {
+      d = JSON.parse(e.data);
+    } catch {
+      return;
+    }
+    if (typeof d?.path !== 'string' || typeof d?.id !== 'string') return;
+    fresh.set(`${d.path}\n${d.id}`, Date.now());
+    itemsOf.delete(d.path);
+    refreshRow(d.path);
+  };
+}
 // /…, ~/…, and on Windows C:\…, \\server\… and ~\….
 const looksLikePath = (q) => /^([\\/]|~[\\/]|[A-Za-z]:[\\/])/.test(q);
 
@@ -335,6 +401,17 @@ function ago(iso) {
     if (Math.abs(s) >= size) return rtf.format(Math.round(s / size), unit);
   }
   return rtf.format(0, 'minute');
+}
+
+const rtfShort = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto', style: 'narrow' });
+/** ago(), as short as the language allows ("4d ago", "4天前"), for item rows. */
+function agoShort(iso) {
+  if (!iso) return '';
+  const s = (Date.parse(iso) - Date.now()) / 1000;
+  for (const [unit, size] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (Math.abs(s) >= size) return rtfShort.format(Math.round(s / size), unit);
+  }
+  return rtfShort.format(0, 'minute');
 }
 
 /** Which time group a workspace falls in. */
@@ -349,6 +426,44 @@ function groupOf(w) {
   return days < 7 ? 'week' : days < 31 ? 'month' : 'older';
 }
 const GROUPS = ['running', 'today', 'week', 'month', 'older'];
+
+/**
+ * The folders the workspaces are in, as a tree: one node per folder, its workspaces and its
+ * subfolders. A folder holding only one subfolder and no workspace merges into it
+ * (~/workspace/open-x/0.playground), so the tree has no empty steps.
+ */
+function folderTree(rows, home) {
+  const root = { key: '', label: '', dirs: new Map(), items: [] };
+  for (const w of rows) {
+    const dir = tidy(parentOf(w.path), home);
+    const sep = dir.includes('\\') && !dir.includes('/') ? '\\' : '/';
+    // The first part keeps its root: ~, / or C:\.
+    const m = dir.match(/^(~|[A-Za-z]:[\\/]?|[\\/])(.*)$/);
+    const parts = m ? [m[1], ...m[2].split(/[\\/]/)] : dir.split(/[\\/]/);
+    let node = root;
+    for (const part of parts.filter(Boolean)) {
+      if (!node.dirs.has(part)) {
+        const key = node.key ? (node.key.endsWith(sep) ? node.key + part : node.key + sep + part) : part;
+        node.dirs.set(part, { key, label: part, sep, dirs: new Map(), items: [] });
+      }
+      node = node.dirs.get(part);
+    }
+    node.items.push(w);
+  }
+  const merge = (node) => {
+    while (!node.items.length && node.dirs.size === 1) {
+      const [child] = node.dirs.values();
+      const joined = node.label.endsWith(child.sep) ? node.label + child.label : node.label + child.sep + child.label;
+      node = { ...child, label: node.label ? joined : child.label };
+    }
+    node.dirs = new Map([...node.dirs.values()].map(merge).map((d) => [d.key, d]));
+    return node;
+  };
+  const top = merge(root);
+  return top.label ? [top] : [...top.dirs.values()];
+}
+const countIn = (node) => node.items.length + [...node.dirs.values()].reduce((n, d) => n + countIn(d), 0);
+const byName = (a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' });
 
 async function showHome() {
   remember(null);
@@ -390,10 +505,26 @@ async function showHome() {
       ...chipChoices.map(({ id, label, color, n }) =>
         menuItem(id === filter ? 'check' : null, [color ? swatch(color) : null, h('span', { class: 'grow' }, label), h('span', { class: 'n' }, String(n))], () => { filter = id; paint(); }, id === filter)),
       chipChoices.length ? h('div', { class: 'menu-sep', role: 'separator' }) : null,
+      menuItem(view === 'folders' ? 'clock' : 'tree', T.views[view === 'folders' ? 'time' : 'folders'], () => setView(view === 'folders' ? 'time' : 'folders')),
       menuItem('reload', T.reload, () => reloadList.click()),
     ]);
   });
   menuButton.classList.add('list-menu');
+  const viewButton = iconButton(view === 'folders' ? 'clock' : 'tree', view === 'folders' ? T.views.time : T.views.folders, () => setView(view === 'folders' ? 'time' : 'folders'));
+  viewButton.classList.add('view-toggle');
+  const setView = (v) => {
+    view = v;
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      // No storage: the choice lasts until the panel reloads.
+    }
+    const next = v === 'folders' ? 'time' : 'folders';
+    viewButton.replaceChildren(icon(next === 'folders' ? 'tree' : 'clock'));
+    viewButton.title = T.views[next];
+    viewButton.setAttribute('aria-label', T.views[next]);
+    paint();
+  };
   const list = h('div', { class: 'groups' });
   app.replaceChildren(
     h('div', { class: 'home' },
@@ -403,6 +534,7 @@ async function showHome() {
         count,
         h('span', { class: 'grow' }),
         h('div', { class: 'zoom' }, listOut, listLevel, listIn),
+        viewButton,
         reloadList,
         menuButton,
       ),
@@ -429,6 +561,7 @@ async function showHome() {
   };
   const passes = (w) => (tests[filter] ?? ((x) => x.framework?.id === filter))(w);
   let shownAs = '';
+  let loadingItems = false;
   /** `force`: the reload button; ask the server to look at the folders again. */
   const load = async (force = false) => {
     let fresh;
@@ -485,7 +618,27 @@ async function showHome() {
     const q = query.trim().toLowerCase();
     addButton.hidden = !looksLikePath(q);
     const searching = Boolean(q) && !looksLikePath(q);
-    const matches = (w) => !searching || `${w.name} ${w.path}`.toLowerCase().includes(q);
+    // A search finds documents too: each workspace's items (by title or folder name), read once.
+    const hitsOf = (w) => {
+      if (!searching) return null;
+      const hits = (itemsOf.get(w.path) ?? []).filter((it) => `${it.title ?? ''} ${it.id}`.toLowerCase().includes(q));
+      return hits.length ? hits : null;
+    };
+    const matches = (w) => !searching || `${w.name} ${w.path}`.toLowerCase().includes(q) || Boolean(hitsOf(w));
+    if (searching && !loadingItems) {
+      const missing = sorted.filter((w) => !itemsOf.has(w.path));
+      if (missing.length) {
+        loadingItems = true;
+        (async () => {
+          for (let i = 0; i < missing.length; i += 6) {
+            await Promise.all(missing.slice(i, i + 6).map((w) => api(`/api/items?path=${encodeURIComponent(w.path)}`)
+              .then((d) => itemsOf.set(w.path, d.items ?? []), () => itemsOf.set(w.path, []))));
+          }
+          loadingItems = false;
+          if (myHome === homeShown && query.trim()) paint();
+        })();
+      }
+    }
 
     chipChoices = [];
     menuButton.classList.toggle('filtered', filter !== 'all');
@@ -513,6 +666,28 @@ async function showHome() {
       list.replaceChildren(h('div', { class: 'empty' }, icon('search'), h('span', {}, searching ? T.noMatch : T.none)));
       return;
     }
+    list.classList.toggle('tree', view === 'folders');
+    if (view === 'folders') {
+      const folder = (node, depth) => {
+        // While searching every folder is open: a hit should never be hidden.
+        const isFolded = foldedDirs.has(node.key) && !searching;
+        return h('section', { class: 'folder' },
+          h('button', { class: 'group-head folder-head', title: node.key, 'aria-expanded': String(!isFolded),
+            onclick: () => { foldedDirs.has(node.key) ? foldedDirs.delete(node.key) : foldedDirs.add(node.key); paint(); } },
+            h('span', { class: isFolded ? 'chev' : 'chev open' }, icon('chevron')),
+            icon('folder'),
+            h('bdi', { class: 'folder-name' }, node.label),
+            h('span', { class: 'n' }, String(countIn(node))),
+          ),
+          isFolded ? null : h('div', { class: 'folder-body' },
+            [...node.dirs.values()].sort(byName).map((d) => folder(d, depth + 1)),
+            node.items.length ? h('div', { class: 'list' }, node.items.map((w) => row(w, home, error, hitsOf(w)))) : null,
+          ),
+        );
+      };
+      list.replaceChildren(...folderTree(shown, home).sort(byName).map((n) => folder(n, 0)));
+      return;
+    }
     list.replaceChildren(
       ...GROUPS.map((g) => {
         const rows = shown.filter((w) => groupOf(w) === g);
@@ -526,7 +701,7 @@ async function showHome() {
             T.groups[g],
             h('span', { class: 'n' }, String(rows.length)),
           ),
-          isFolded ? null : h('div', { class: 'list' }, rows.map((w) => row(w, home, error))),
+          isFolded ? null : h('div', { class: 'list' }, rows.map((w) => row(w, home, error, hitsOf(w)))),
         );
       }).filter(Boolean),
     );
@@ -665,24 +840,55 @@ function rowMenu(anchor, w, open, error) {
       if (error) error.textContent = message(err);
     }
   };
-  const item = (iconName, label, fn) => h('button', { class: 'menu-item', role: 'menuitem', onclick: act(fn) }, icon(iconName), label);
+  const item = (iconName, label, fn, cls = '') => h('button', { class: `menu-item ${cls}`.trim(), role: 'menuitem', onclick: act(fn) }, icon(iconName), label);
+  // Four groups, most used first: open or add to it; where it is; its server; out of the list.
+  const groups = [
+    [
+      item('external', T.open, open),
+      w.framework?.id === 'open-doc' ? item('import', T.importing.menu, () => pickAndImport(w, error)) : null,
+    ],
+    [
+      HOST === 'vscode' ? item('folder', T.openFolder, () => window.parent.postMessage({ type: 'open-folder', path: w.path }, '*')) : null,
+      item('eye', T.reveal, () => api('/api/reveal', { path: w.path })),
+      item('copy', T.copyPath, async () => {
+        if (await copyText(w.path)) toast(T.pathCopied);
+      }),
+      w.added ? item('pencil', T.manage.rename, async () => {
+        const name = await ask({ title: T.manage.renameTitle, body: T.manage.renameLabel, value: w.name });
+        if (!name || name === w.name) return;
+        await api('/api/rename', { path: w.path, name });
+        window.parent.postMessage({ type: 'stopped', path: w.path }, '*');
+        openRows.delete(w.path);
+        itemsOf.delete(w.path);
+        toast(T.manage.renamed);
+        refreshHome?.(true);
+      }) : null,
+    ],
+    [
+      w.added ? item('list', T.showLog, () => showLog(w)) : null,
+      running ? item('minus', T.stopServer, async () => {
+        await api('/api/stop', { path: w.path });
+        window.parent.postMessage({ type: 'stopped', path: w.path }, '*');
+        refreshHome?.();
+      }) : null,
+    ],
+    [
+      w.added ? item('close', T.removeFromList, async () => {
+        await api('/api/workspaces/remove', { path: w.path });
+        refreshHome?.(true);
+      }) : null,
+      w.added ? item('trash', T.manage.trash, async () => {
+        const yes = await ask({ title: T.manage.trashTitle.replace('{name}', w.name), body: T.manage.trashBody, ok: T.manage.trash.replace('…', ''), danger: true });
+        if (!yes) return;
+        await api('/api/trash', { path: w.path });
+        window.parent.postMessage({ type: 'stopped', path: w.path }, '*');
+        toast(T.manage.trashed);
+        refreshHome?.(true);
+      }, 'danger') : null,
+    ],
+  ].map((g) => g.filter(Boolean)).filter((g) => g.length);
   const menu = h('div', { class: 'menu', role: 'menu' },
-    item('external', T.open, open),
-    HOST === 'vscode' ? item('folder', T.openFolder, () => window.parent.postMessage({ type: 'open-folder', path: w.path }, '*')) : null,
-    item('search', T.reveal, () => api('/api/reveal', { path: w.path })),
-    item('copy', T.copyPath, async () => {
-      if (await copyText(w.path)) toast(T.pathCopied);
-    }),
-    running ? item('minus', T.stopServer, async () => {
-      await api('/api/stop', { path: w.path });
-      window.parent.postMessage({ type: 'stopped', path: w.path }, '*');
-      refreshHome?.();
-    }) : null,
-    w.added ? item('list', T.showLog, () => showLog(w)) : null,
-    w.added ? item('close', T.removeFromList, async () => {
-      await api('/api/workspaces/remove', { path: w.path });
-      refreshHome?.(true);
-    }) : null,
+    groups.flatMap((g, i) => (i ? [h('div', { class: 'menu-sep', role: 'separator' }), ...g] : g)),
   );
   document.body.append(menu);
   // Under the button, kept inside the window.
@@ -703,12 +909,87 @@ function rowMenu(anchor, w, open, error) {
   window.addEventListener('keydown', close, true);
 }
 
+/**
+ * A question in the panel itself: VS Code's webview ignores window.confirm and window.prompt.
+ * With `value`, asks for a line of text; resolves with it (or true), or null when cancelled.
+ */
+function ask({ title, body = '', value = null, ok = T.manage.ok, danger = false }) {
+  return new Promise((resolve) => {
+    const input = value === null ? null : h('input', { type: 'text', value, spellcheck: 'false', 'aria-label': title });
+    const dialog = h('dialog', { class: 'ask', 'aria-label': title });
+    const done = (answer) => {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      resolve(answer);
+    };
+    const form = h('form', { method: 'dialog' },
+      h('h2', {}, title),
+      body ? h('p', {}, body) : null,
+      input,
+      h('div', { class: 'ask-buttons' },
+        h('button', { type: 'button', class: 'btn', onclick: () => done(null) }, T.manage.cancel),
+        h('button', { type: 'submit', class: danger ? 'btn danger' : 'btn primary' }, ok),
+      ),
+    );
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      done(input ? input.value.trim() : true);
+    });
+    dialog.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      done(null);
+    });
+    dialog.append(form);
+    document.body.append(dialog);
+    dialog.showModal();
+    if (input) input.select();
+    else dialog.querySelector('button[type=submit]')?.focus();
+  });
+}
+
 /** A short note at the foot of the window that goes away by itself, read out by screen readers. */
-function toast(text) {
+function toast(text, ms = 1600) {
   document.querySelector('.toast')?.remove();
   const note = h('div', { class: 'toast', role: 'status' }, icon('check'), text);
   document.body.append(note);
-  setTimeout(() => note.remove(), 1600);
+  setTimeout(() => note.remove(), ms);
+  return note;
+}
+
+/**
+ * A Word (or Markdown) file into an open-doc workspace: the server writes it in, runs the
+ * workspace's own `open-doc import` and answers with the new document's page, which opens.
+ */
+async function importInto(w, file, error) {
+  if (!file || !/\.(docx|docm|dotx|dotm|md|markdown)$/i.test(file.name)) return;
+  toast(T.importing.busy.replace('{name}', file.name), 120000);
+  try {
+    const row = w.added ? w : await api('/api/workspaces/add', { path: w.path });
+    const res = await fetch(`/api/import?path=${encodeURIComponent(row.path)}&name=${encodeURIComponent(file.name)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream', 'X-CoStaff': '1', ...(TOKEN ? { 'X-Sidecar-Token': TOKEN } : {}) },
+      body: file,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.error || 'import_failed'), { code: data.error });
+    const n = data.warnings?.length ?? 0;
+    toast(n ? T.importing.doneWarn.replace('{n}', String(n)) : T.importing.done, 4000);
+    itemsOf.delete(row.path);
+    openRows.add(row.path);
+    openWorkspace(row, data.route);
+    refreshHome?.();
+  } catch (e) {
+    document.querySelector('.toast')?.remove();
+    if (error) error.textContent = T.errors[e.code] ?? T.importing.failed;
+  }
+}
+
+/** Asks for a Word file with the browser's own picker, then imports it. */
+function pickAndImport(w, error) {
+  const input = h('input', { type: 'file', accept: '.docx,.docm,.dotx,.dotm,.md', hidden: true });
+  input.addEventListener('change', () => { importInto(w, input.files?.[0], error); input.remove(); });
+  document.body.append(input);
+  input.click();
 }
 
 /** A workspace's dev server output, over the list. */
@@ -734,7 +1015,80 @@ const parentOf = (p) => {
   return parent === '' || /^[A-Za-z]:$/.test(parent) ? p.slice(0, cut + 1) : parent;
 };
 
-function row(w, home, error) {
+/**
+ * A workspace's row, with a caret that shows its items under it: click one to open that page.
+ * `hits`: while searching, the items that match, shown open. An open-doc row takes a dropped Word file.
+ */
+function row(w, home, error, hits = null) {
+  const isOpen = openRows.has(w.path) || Boolean(hits?.length);
+  const caret = h('button', { class: isOpen ? 'caret open' : 'caret', title: isOpen ? T.items.hide : T.items.show, 'aria-label': isOpen ? T.items.hide : T.items.show, 'aria-expanded': String(isOpen),
+    onclick: (e) => {
+      e.stopPropagation();
+      openRows.has(w.path) ? openRows.delete(w.path) : openRows.add(w.path);
+      refreshRow(w.path);
+    } }, icon('chevron'));
+  const n = freshIn(w.path);
+  const entry = h('div', { class: 'entry', 'data-path': w.path }, workspaceRow(w, home, error, caret, n ? T.items.updates.replace('{n}', String(n)) : ''));
+  if (isOpen) entry.append(itemList(w, error, hits));
+  entry.redraw = () => row(w, home, error, hits);
+  if (w.framework?.id === 'open-doc') {
+    entry.addEventListener('dragover', (e) => {
+      if (![...(e.dataTransfer?.types ?? [])].includes('Files')) return;
+      e.preventDefault();
+      entry.classList.add('drop');
+      entry.title = T.importing.drop;
+    });
+    entry.addEventListener('dragleave', () => entry.classList.remove('drop'));
+    entry.addEventListener('drop', (e) => {
+      e.preventDefault();
+      entry.classList.remove('drop');
+      importInto(w, e.dataTransfer?.files?.[0], error);
+    });
+  }
+  return entry;
+}
+/** Redraws one workspace's entry in place (its caret and items), leaving the rest of the list alone. */
+const refreshRow = (dir) => {
+  const old = [...document.querySelectorAll('.entry')].find((el) => el.dataset.path === dir);
+  if (old) old.replaceWith(old.redraw());
+};
+/** How many items show before "Show all"; workspaces whose whole list was asked for. */
+const ITEMS_SHOWN = 8;
+const allItems = new Set();
+function itemList(w, error, hits = null) {
+  const box = h('div', { class: 'items' });
+  const item = (it) => {
+    const isNew = isFresh(w.path, it.id);
+    // The panel's CSP refuses style attributes; a colour set through CSSOM is allowed.
+    const dot = h('span', { class: 'item-dot' });
+    dot.style.background = w.framework?.color ?? 'currentColor';
+    const go = () => {
+      fresh.delete(`${w.path}\n${it.id}`);
+      return w.added ? openWorkspace(w, it.route) : take(w, error, it.route)();
+    };
+    return h('button', { class: isNew ? 'item fresh' : 'item', title: it.title ? `${it.title}\n${it.id}` : it.id, onclick: go },
+      dot,
+      h('span', { class: 'item-name' }, it.title ?? breakable(it.id)),
+      h('span', { class: 'item-when', title: it.modifiedAt ? new Date(it.modifiedAt).toLocaleString() : '' }, isNew ? T.items.updated : agoShort(it.modifiedAt)));
+  };
+  const fill = (items) => {
+    if (hits) items = hits;
+    if (!items.length) return box.replaceChildren(h('div', { class: 'item-none' }, T.items.none));
+    const all = allItems.has(w.path) || items.length <= ITEMS_SHOWN + 2;
+    const rows = (all ? items : items.slice(0, ITEMS_SHOWN)).map(item);
+    // replaceChildren, unlike h(), writes a null as the text "null": add "Show all" only when needed.
+    if (!all) rows.push(h('button', { class: 'item item-more', onclick: () => { allItems.add(w.path); fill(items); } }, T.items.all.replace('{n}', String(items.length))));
+    box.replaceChildren(...rows);
+  };
+  if (hits || itemsOf.has(w.path)) fill(itemsOf.get(w.path) ?? []);
+  else {
+    box.append(h('div', { class: 'item-none' }, '…'));
+    api(`/api/items?path=${encodeURIComponent(w.path)}`).then((d) => { itemsOf.set(w.path, d.items ?? []); fill(d.items ?? []); }, () => fill([]));
+  }
+  return box;
+}
+
+function workspaceRow(w, home, error, caret, badge = '') {
   const open = w.added ? () => openWorkspace(w) : take(w, error);
   const running = w.server?.state === 'ready';
   const parent = tidy(parentOf(w.path), home);
@@ -746,9 +1100,10 @@ function row(w, home, error) {
   );
   return h('div', { class: 'row', role: 'button', tabindex: '0', title: w.path, onclick: open,
     onkeydown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open()) },
+    caret,
     h('span', { class: 'tile' }, h('img', { src: w.framework?.icon ?? 'icons/logo.svg', alt: '' }), running ? h('span', { class: 'live', title: T.running }) : null),
     h('div', { class: 'text' },
-      h('div', { class: 'name' }, breakable(w.name)),
+      h('div', { class: 'name' }, breakable(w.name), badge ? h('span', { class: 'fresh-badge', title: badge }, badge) : null),
       h('div', { class: 'sub' }, h('span', { class: 'kind' }, T.kinds[w.framework?.id] ?? ''), h('span', { class: 'where' }, h('bdi', {}, parent)), h('span', { class: 'when-inline' }, ago(w.modifiedAt))),
     ),
     // Time and actions share one right-aligned cell: hovering swaps one for the other.
@@ -1002,12 +1357,14 @@ let zoom = (() => {
 })();
 
 let opening = 0;
-async function openWorkspace(w) {
+/** Opens a workspace; `route`: one item's page in it (a document, a deck) instead of its home. */
+async function openWorkspace(w, route) {
   if (TABS) {
     // The extension opens (or brings forward) the workspace's tab; closing it stops the server.
-    window.parent.postMessage({ type: 'open-workspace', path: w.path, name: w.name, frameworkId: w.framework?.id ?? w.frameworkId }, '*');
+    window.parent.postMessage({ type: 'open-workspace', path: w.path, name: w.name, frameworkId: w.framework?.id ?? w.frameworkId, route }, '*');
     return;
   }
+  if (route) pendingRoute = route;
   const ticket = ++opening;
   remember(w.path);
   current = w.path;
@@ -1024,6 +1381,20 @@ async function openWorkspace(w) {
   const relay = (event) => {
     if (!frame || event.source !== frame.contentWindow || !url || event.origin !== new URL(url).origin) return;
     const { type, id, text } = event.data ?? {};
+    if (type === 'costaff-bridge:open' && typeof event.data.url === 'string' && direct) {
+      // The same page on the dev server itself (not the proxy), in the person's browser.
+      let target;
+      try {
+        const asked = new URL(event.data.url);
+        if (asked.origin !== new URL(url).origin) return;
+        target = new URL(asked.pathname + asked.search + asked.hash, direct).href;
+      } catch {
+        return;
+      }
+      if (HOST === 'vscode') window.parent.postMessage({ type: 'open-external', url: target }, '*');
+      else window.open(target, '_blank', 'noopener');
+      return;
+    }
     if (HOST !== 'vscode') return;
     if (type === 'costaff-bridge:read') {
       frameRead = { id, frame: frame.contentWindow, origin: event.origin };

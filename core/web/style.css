@@ -331,3 +331,48 @@ details summary { cursor: pointer; color: var(--c-muted); font-size: 12px; }
   .row .sub { white-space: nowrap; }
   .row .end { width: 22px; align-self: center; }
 }
+
+/* The list as a folder tree: each folder a foldable head, its contents indented under a guide line. */
+.tree { gap: 2px; }
+.folder-head { gap: 6px; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500; }
+.folder-head svg.i:not(.chev svg) { width: 14px; height: 14px; flex: none; opacity: .8; }
+.folder-head .folder-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.folder-body { margin-left: 6px; padding-left: 4px; border-left: 1px solid var(--c-line, rgba(128, 128, 128, .25)); display: flex; flex-direction: column; gap: 2px; }
+.tree .row .where, .tree .row .kind:not(:empty)::after { display: none; }
+
+/* A workspace's items (documents, decks, …), shown under it from the caret. */
+.entry { display: flex; flex-direction: column; }
+.row .caret { flex: none; width: 18px; height: 18px; margin: 0 -6px 0 -4px; padding: 0; border: 0; background: none; color: var(--c-muted); display: grid; place-items: center; border-radius: 4px; cursor: pointer; }
+.row .caret:hover { color: var(--c-ink); background: var(--c-line); }
+.row .caret svg.i { width: 11px; height: 11px; transition: transform .15s; }
+.row .caret.open svg.i { transform: rotate(90deg); }
+.items { display: flex; flex-direction: column; margin: 0 0 6px 20px; padding-left: 4px; border-left: 1px solid var(--c-line); }
+.item { display: flex; align-items: baseline; gap: 8px; width: 100%; min-width: 0; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--c-ink); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.item:hover, .item:focus-visible { background: var(--c-panel); outline: none; }
+.item-dot { flex: none; width: 6px; height: 6px; border-radius: 2px; align-self: flex-start; margin-top: .5em; }
+.item-name { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.item-when { flex: none; color: var(--c-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.item-more { color: var(--c-muted); padding-left: 20px; }
+.item-more:hover { color: var(--c-ink); }
+.item-none { padding: 5px 8px; color: var(--c-muted); font-size: 12px; }
+
+/* Updated just now: the item and its workspace say so until opened (or half an hour). */
+.item.fresh .item-dot { box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 0%, transparent), 0 0 0 3px rgb(52 168 83 / .45); }
+.item.fresh .item-when { color: #34a853; }
+.fresh-badge { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 600; vertical-align: 1px; color: #fff; background: #34a853; white-space: nowrap; }
+/* A Word file dragged over an open-doc workspace. */
+.entry.drop > .row { outline: 2px dashed var(--c-accent); outline-offset: -2px; background: var(--c-panel); }
+.menu-item.danger:hover, .menu-item.danger:focus-visible { color: #e5534b; }
+.menu-item.danger:hover svg.i, .menu-item.danger:focus-visible svg.i { color: #e5534b; }
+
+/* A question in the panel (rename, move to Trash): the webview ignores confirm and prompt. */
+dialog.ask { width: min(320px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--c-line); border-radius: 10px;
+  background: var(--c-bg); color: var(--c-ink); box-shadow: 0 12px 36px rgb(0 0 0 / .35); }
+dialog.ask::backdrop { background: rgb(0 0 0 / .4); }
+dialog.ask h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+dialog.ask p { margin: 0 0 10px; color: var(--c-muted); font-size: 12px; line-height: 1.45; }
+dialog.ask input { width: 100%; box-sizing: border-box; height: 28px; padding: 0 8px; border: 1px solid var(--c-line); border-radius: 6px;
+  background: var(--c-panel); color: var(--c-ink); font: inherit; }
+dialog.ask input:focus { outline: 1px solid var(--c-accent); }
+.ask-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.btn.danger { background: #d93025; border-color: #d93025; color: #fff; }

@@ -49,6 +49,21 @@
     if (event.source === window.parent && event.data?.type === 'costaff-bridge:theme') setTheme(event.data.theme, true);
   });
 
+  // The open-x host protocol, with the one thing this host adds: the page in the person's
+  // own browser, for what an editor's frame cannot do (print a PDF). The panel opens only
+  // this workspace's own address. A host already there (CoStaff Desktop) is left alone.
+  if (!window.openxHost) {
+    window.openxHost = {
+      protocol: 1,
+      name: 'CoStaff Workspace',
+      capabilities: ['openInBrowser'],
+      openInBrowser: (url) => {
+        window.parent.postMessage({ type: 'costaff-bridge:open', url: String(url) }, '*');
+        return true;
+      },
+    };
+  }
+
   if (!config.clipboard) return;
 
   let asked = 0;

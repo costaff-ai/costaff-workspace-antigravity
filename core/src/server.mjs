@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import os from 'node:os';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { detectFramework, frameworkById, FRAMEWORKS, installedFramework, older } from './frameworks.mjs';
 import { trackRunning } from './running.mjs';
 import { forgetUserPath, Servers, toolchain } from './servers.mjs';
-import { canonical, checkWorkspace, costaffRecent, dataDir, defaultParent, discover, forgetModified, freeName, lastModified, NAME, WorkspaceStore } from './store.mjs';
+import { canonical, checkWorkspace, costaffRecent, dataDir, defaultParent, discover, forgetModified, freeName, itemsIn, lastModified, NAME, watchItems, WorkspaceStore } from './store.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB = path.join(HERE, '..', 'web');
@@ -51,7 +51,7 @@ const FILES = {
   ...Object.fromEntries(FRAMEWORKS.map((f) => [`/icons/${f.icon}`, [f.icon, ASSETS, 'image/svg+xml']])),
 };
 
-const STATUS = { no_node: 424, exists: 409, bad_name: 400, bad_path: 400, missing: 404, not_workspace: 400, not_listed: 404, not_installed: 409, failed: 502, no_package_manager: 424, local_framework: 409 };
+const STATUS = { no_trash: 501, no_node: 424, exists: 409, bad_name: 400, bad_path: 400, missing: 404, not_workspace: 400, not_listed: 404, not_installed: 409, failed: 502, no_package_manager: 424, local_framework: 409 };
 
 function send(res, code, body, type = 'application/json; charset=utf-8') {
   res.writeHead(code, {
@@ -61,6 +61,23 @@ function send(res, code, body, type = 'application/json; charset=utf-8') {
     'Referrer-Policy': 'no-referrer',
   });
   res.end(type.startsWith('application/json') ? JSON.stringify(body) : body);
+}
+
+/** A request body as bytes, up to `limit` (a Word file to import). */
+function readBytes(req, limit) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > limit) {
+        reject(Object.assign(new Error('too_large'), { code: 'too_large' }));
+        req.destroy();
+      } else chunks.push(c);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
 }
 
 function readJson(req) {
@@ -185,6 +202,18 @@ export function createPanelServer({
   };
   const listed = (dir) => store.list().find((r) => r.path === dir);
 
+  // Item changes, for the list's "updated just now": each workspace whose items were listed is
+  // watched, and every change goes to the pages listening on /api/events (server-sent events).
+  const watched = new Map();
+  const listeners = new Set();
+  const watchFor = (dir) => {
+    if (watched.has(dir)) return;
+    watched.set(dir, watchItems(dir, (id) => {
+      const line = `data: ${JSON.stringify({ path: dir, id, at: new Date().toISOString() })}\n\n`;
+      for (const res of listeners) res.write(line);
+    }));
+  };
+
   const server = createServer(async (req, res) => {
     // One line per request, without the query (it holds the token).
     res.on('finish', () => log(`${req.method} ${(req.url ?? '/').split('?')[0]} ${res.statusCode} host=${req.headers.host ?? '-'} origin=${req.headers.origin ?? '-'}`));
@@ -215,6 +244,52 @@ export function createPanelServer({
           workspaces: rows.map(describe),
           suggestions: suggestions().filter((s) => !known.has(s.path)).map(describe),
         });
+      }
+      if (req.method === 'GET' && url.pathname === '/api/items') {
+        // The documents (decks, sheets, …) in one workspace, for the list to show under it. Read only.
+        let dir;
+        try {
+          dir = checkWorkspace(url.searchParams.get('path'));
+        } catch (e) {
+          return send(res, 400, { error: e.code ?? 'bad_path' });
+        }
+        watchFor(dir);
+        return send(res, 200, { items: itemsIn(dir) });
+      }
+      if (req.method === 'GET' && url.pathname === '/api/events') {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+        res.write(': ok\n\n');
+        listeners.add(res);
+        // A comment now and then keeps proxies and sleeping laptops from dropping it.
+        const beat = setInterval(() => res.write(': beat\n\n'), 25_000);
+        req.on('close', () => {
+          clearInterval(beat);
+          listeners.delete(res);
+        });
+        return;
+      }
+      if (req.method === 'POST' && url.pathname === '/api/import') {
+        // A Word file dropped or picked in the list, as raw bytes: written into the workspace,
+        // turned into a document by its own open-doc, then removed. Listed open-doc workspaces only.
+        if (!writeAllowed(req)) return send(res, 403, { error: 'forbidden' });
+        const row = listed(url.searchParams.get('path') ?? '');
+        if (!row) return send(res, 404, { error: 'not_listed' });
+        const f = detectFramework(row.path);
+        if (f?.id !== 'open-doc') return send(res, 400, { error: 'not_doc' });
+        const name = path.basename(String(url.searchParams.get('name') ?? '')).replace(/[^\p{L}\p{N} ._()-]/gu, '_');
+        if (!/\.(docx|docm|dotx|dotm|md|markdown)$/i.test(name)) return send(res, 400, { error: 'not_docx' });
+        const bytes = await readBytes(req, 50 * 1024 * 1024);
+        const tmp = path.join(row.path, '.costaff-import');
+        mkdirSync(tmp, { recursive: true });
+        writeFileSync(path.join(tmp, name), bytes);
+        try {
+          const { id, warnings } = await servers.importDoc(row.path, f, path.join('.costaff-import', name));
+          return send(res, 200, { id, route: f.itemRoute(id), warnings });
+        } catch (e) {
+          return send(res, 500, { error: e.code ?? 'import_failed', log: e.log });
+        } finally {
+          rmSync(tmp, { recursive: true, force: true });
+        }
       }
       if (req.method === 'GET' && url.pathname === '/api/setup') {
         // Whether to show the setup guide: never once it is finished, skipped, or a list exists.
@@ -344,6 +419,23 @@ export function createPanelServer({
           case '/api/setup/done':
             store.markSetupDone();
             return send(res, 200, { ok: true });
+          case '/api/rename': {
+            // A listed workspace only, renamed beside itself; its server stops first.
+            const row = listed(body.path);
+            if (!row) return send(res, 404, { error: 'not_listed' });
+            servers.stop(row.path);
+            await new Promise((r) => setTimeout(r, 300));
+            return send(res, 200, describe(store.rename(row.path, body.name)));
+          }
+          case '/api/trash': {
+            // To the Trash, never deleted for good; a listed workspace only.
+            const row = listed(body.path);
+            if (!row) return send(res, 404, { error: 'not_listed' });
+            servers.stop(row.path);
+            await new Promise((r) => setTimeout(r, 300));
+            store.trash(row.path);
+            return send(res, 200, { ok: true });
+          }
           case '/api/stop': {
             if (listed(body.path)) servers.stop(body.path);
             return send(res, 200, { ok: true });
@@ -356,6 +448,10 @@ export function createPanelServer({
       if (!code) console.error(e);
       send(res, code ? STATUS[code] : 500, { error: code ?? 'internal', log: e?.log ?? '' });
     }
+  });
+  server.on('close', () => {
+    for (const stop of watched.values()) stop();
+    for (const res of listeners) res.end();
   });
   return { server, servers, token };
 }

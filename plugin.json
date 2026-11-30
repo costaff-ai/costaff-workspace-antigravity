@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "costaff-workspace-antigravity",
   "displayName": "CoStaff Workspace",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "CoStaff Workspace for the Antigravity App: see and edit open-x workspaces (open-doc, open-dashboard, open-slide, open-spreadsheet, open-design-frame) in a tab beside the agent.",
   "logo": "assets/logo.svg",
   "author": {
