@@ -316,8 +316,8 @@ details summary { cursor: pointer; color: var(--c-muted); font-size: 12px; }
    up to two lines broken after - and _, and when it changed. The kind shows in the
    tile's colour; the title is VS Code's own, above the view. */
 @container (max-width: 220px) {
-  .head .title { display: none; }
-  .head .reload-list, .chips { display: none; }
+  .head .title { font-size: 13px; }
+  .head .reload-list, .head .new-workspace, .head .collapse-all, .head .view-toggle, .chips { display: none; }
   .head .list-menu { display: inline-flex; }
   .row { align-items: flex-start; padding: 6px 4px; gap: 8px; }
   .tile, .tile img { width: 24px; height: 24px; }
@@ -376,3 +376,57 @@ dialog.ask input { width: 100%; box-sizing: border-box; height: 28px; padding: 0
 dialog.ask input:focus { outline: 1px solid var(--c-accent); }
 .ask-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .btn.danger { background: #d93025; border-color: #d93025; color: #fff; }
+
+/* The folder view is dense, as VS Code's Explorer: one line a row, a small tile whose colour
+   says the kind, the time at the right. By time keeps the roomier two-line rows. */
+.tree { gap: 0; }
+.tree .folder-head { padding: 3px 2px; font-size: 12px; gap: 4px; }
+.tree .folder-body { margin-left: 7px; padding-left: 4px; gap: 0; }
+.tree .list { gap: 0; }
+.tree .row { gap: 6px; padding: 2px 4px; min-height: 24px; border-radius: 4px; }
+.tree .tile, .tree .tile img { width: 18px; height: 18px; }
+.tree .tile img { border-radius: 4px; }
+.tree .tile .live { width: 6px; height: 6px; right: -1px; bottom: -1px; }
+.tree .row .name { font-size: 13px; font-weight: 400; }
+.tree .row .sub { display: none; }
+.tree .row .end { width: 52px; height: 20px; }
+.tree .row .when { font-size: 11px; }
+.tree .row .caret { width: 16px; height: 16px; margin: 0 -4px 0 -2px; }
+.tree .icon-btn { width: 22px; height: 22px; }
+.tree .items { margin: 0 0 2px 22px; }
+.tree .item { padding: 2px 6px; min-height: 22px; }
+/* In the dense rows the time stays at the right down to a narrow side bar. */
+@container (max-width: 420px) {
+  .tree .row .end { width: 52px; }
+  .tree .row .when { display: inline; }
+}
+@container (max-width: 220px) {
+  .tree .row .end { width: 26px; }
+  .tree .row .when { display: none; }
+  /* No room at the right: the time goes under the name, alone. */
+  .tree .row .sub { display: block; font-size: 11px; }
+  .tree .row .sub .kind, .tree .row .sub .where { display: none; }
+}
+
+/* The header keeps the product's name whole: its buttons are small, and say what they do on
+   hover (a tooltip of our own: VS Code's webview is slow to show a title, if at all). */
+.head { gap: 6px; }
+.head .title { flex-shrink: 0; }
+.head .icon-btn { width: 22px; height: 22px; border-radius: 5px; position: relative; }
+.head .icon-btn svg.i { width: 14px; height: 14px; }
+.head .icon-btn + .icon-btn, .head .zoom + .icon-btn { margin-left: -2px; }
+.head .icon-btn[data-tip]::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  padding: 3px 7px; border-radius: 5px; white-space: nowrap; pointer-events: none;
+  font-size: 11px; font-weight: 500; color: var(--c-ink); background: var(--c-panel);
+  border: 1px solid var(--c-line); box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+  opacity: 0; transform: translateY(-2px); transition: opacity .12s, transform .12s;
+}
+.head .icon-btn[data-tip]:hover::after, .head .icon-btn[data-tip]:focus-visible::after {
+  opacity: 1; transform: none; transition-delay: .35s;
+}
+/* Too narrow for every button beside the whole name: the view switch and reload move into ☰. */
+@container (max-width: 300px) {
+  .head .view-toggle, .head .reload-list, .head .count { display: none; }
+  .head .list-menu { display: inline-flex; }
+}

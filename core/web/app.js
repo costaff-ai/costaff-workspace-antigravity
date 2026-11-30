@@ -21,10 +21,11 @@ const LOCALE = pickLocale(new URLSearchParams(location.search).get('lang') || na
 const os = /Windows/i.test(navigator.userAgent) ? 'win' : /Mac/i.test(navigator.userAgent) ? 'mac' : 'linux';
 const I18N = {
   'zh-TW': {
-      add: '加入', search: '搜尋，或貼上資料夾路徑', searchShort: '搜尋', menu: '篩選與重新整理', none: '還沒有工作區', noMatch: '沒有符合的工作區',
+      add: '加入', search: '搜尋，或貼上資料夾路徑', searchShort: '搜尋', menu: '更多選項', none: '還沒有工作區', noMatch: '沒有符合的工作區',
       all: '全部', running: '執行中', inProject: '目前專案', kinds: { 'open-doc': '文件', 'open-dashboard': '儀表板', 'open-slide': '簡報', 'open-spreadsheet': '試算表', 'open-design-frame': '設計稿' },
       importing: { menu: '匯入 Word 檔…', busy: '正在匯入 {name}…', done: '已匯入', doneWarn: '已匯入，{n} 項 Word 內容無法保留', failed: '匯入失敗，查看紀錄了解原因', drop: '放開即匯入成文件' },
       items: { show: '顯示內容', hide: '收起內容', none: '還沒有內容', all: '顯示全部 {n} 個', updated: '剛剛更新', updates: '{n} 個更新' },
+      newWorkspace: '新增工作區', collapseAll: '全部收合',
       views: { time: '依時間', folders: '依資料夾' },
       groups: { running: '執行中', today: '今天', week: '本週', month: '本月', older: '更早' },
       start: '建立第一個工作區', askAgent: '或請你的 agent', agentPrompt: '用 open-spreadsheet 建立一個試算表工作區，做一份這個月的預算', addFolder: '加入既有資料夾', byHand: '用指令建立', copy: '複製', copied: '已複製',
@@ -61,10 +62,11 @@ const I18N = {
       },
   },
   'zh-CN': {
-      add: '添加', search: '搜索，或粘贴文件夹路径', searchShort: '搜索', menu: '筛选与刷新', none: '还没有工作区', noMatch: '没有匹配的工作区',
+      add: '添加', search: '搜索，或粘贴文件夹路径', searchShort: '搜索', menu: '更多选项', none: '还没有工作区', noMatch: '没有匹配的工作区',
       all: '全部', running: '运行中', inProject: '当前项目', kinds: { 'open-doc': '文档', 'open-dashboard': '仪表板', 'open-slide': '幻灯片', 'open-spreadsheet': '表格', 'open-design-frame': '设计稿' },
       importing: { menu: '导入 Word 文件…', busy: '正在导入 {name}…', done: '已导入', doneWarn: '已导入，{n} 项 Word 内容无法保留', failed: '导入失败，查看日志了解原因', drop: '松开即导入为文档' },
       items: { show: '显示内容', hide: '收起内容', none: '还没有内容', all: '显示全部 {n} 个', updated: '刚刚更新', updates: '{n} 个更新' },
+      newWorkspace: '新建工作区', collapseAll: '全部折叠',
       views: { time: '按时间', folders: '按文件夹' },
       groups: { running: '运行中', today: '今天', week: '本周', month: '本月', older: '更早' },
       start: '创建第一个工作区', askAgent: '或让你的 agent 来做', agentPrompt: '用 open-spreadsheet 创建一个表格工作区，做一份这个月的预算', addFolder: '添加已有文件夹', byHand: '用命令创建', copy: '复制', copied: '已复制',
@@ -101,10 +103,11 @@ const I18N = {
       },
   },
   ja: {
-      add: '追加', search: '検索、またはフォルダーのパスを貼り付け', searchShort: '検索', menu: '絞り込みと再読み込み', none: 'ワークスペースはまだありません', noMatch: '一致するワークスペースはありません',
+      add: '追加', search: '検索、またはフォルダーのパスを貼り付け', searchShort: '検索', menu: 'その他のオプション', none: 'ワークスペースはまだありません', noMatch: '一致するワークスペースはありません',
       all: 'すべて', running: '実行中', inProject: 'このプロジェクト', kinds: { 'open-doc': 'ドキュメント', 'open-dashboard': 'ダッシュボード', 'open-slide': 'スライド', 'open-spreadsheet': 'シート', 'open-design-frame': 'デザイン' },
       importing: { menu: 'Word ファイルを取り込む…', busy: '{name} を取り込み中…', done: '取り込みました', doneWarn: '取り込みました（Word の {n} 項目は保持できません）', failed: '取り込みに失敗しました。ログを確認してください', drop: 'ドロップしてドキュメントに取り込む' },
       items: { show: '中身を表示', hide: '中身を隠す', none: 'まだ何もありません', all: 'すべて表示（{n} 件）', updated: '更新あり', updates: '{n} 件の更新' },
+      newWorkspace: 'ワークスペースを新規作成', collapseAll: 'すべて折りたたむ',
       views: { time: '日付順', folders: 'フォルダ別' },
       groups: { running: '実行中', today: '今日', week: '今週', month: '今月', older: 'それ以前' },
       start: '最初のワークスペースを作成', askAgent: 'またはエージェントに頼む', agentPrompt: 'open-spreadsheet で今月の予算表のワークスペースを作って', addFolder: '既存のフォルダーを追加', byHand: 'コマンドで作成', copy: 'コピー', copied: 'コピーしました',
@@ -141,10 +144,11 @@ const I18N = {
       },
   },
   ko: {
-      add: '추가', search: '검색하거나 폴더 경로 붙여넣기', searchShort: '검색', menu: '필터 및 새로고침', none: '아직 워크스페이스가 없습니다', noMatch: '일치하는 워크스페이스가 없습니다',
+      add: '추가', search: '검색하거나 폴더 경로 붙여넣기', searchShort: '검색', menu: '더 많은 옵션', none: '아직 워크스페이스가 없습니다', noMatch: '일치하는 워크스페이스가 없습니다',
       all: '전체', running: '실행 중', inProject: '현재 프로젝트', kinds: { 'open-doc': '문서', 'open-dashboard': '대시보드', 'open-slide': '슬라이드', 'open-spreadsheet': '시트', 'open-design-frame': '디자인' },
       importing: { menu: 'Word 파일 가져오기…', busy: '{name} 가져오는 중…', done: '가져왔습니다', doneWarn: '가져왔습니다. Word 항목 {n}개는 유지되지 않습니다', failed: '가져오지 못했습니다. 로그를 확인하세요', drop: '놓으면 문서로 가져옵니다' },
       items: { show: '내용 보기', hide: '내용 접기', none: '아직 내용이 없습니다', all: '모두 보기 ({n}개)', updated: '방금 업데이트', updates: '업데이트 {n}개' },
+      newWorkspace: '새 워크스페이스', collapseAll: '모두 접기',
       views: { time: '시간순', folders: '폴더별' },
       groups: { running: '실행 중', today: '오늘', week: '이번 주', month: '이번 달', older: '이전' },
       start: '첫 워크스페이스 만들기', askAgent: '또는 에이전트에게 부탁하기', agentPrompt: 'open-spreadsheet로 이번 달 예산표 워크스페이스를 만들어 줘', addFolder: '기존 폴더 추가', byHand: '명령어로 만들기', copy: '복사', copied: '복사됨',
@@ -181,10 +185,11 @@ const I18N = {
       },
   },
   en: {
-      add: 'Add', search: 'Search, or paste a folder path', searchShort: 'Search', menu: 'Filter and reload', none: 'No workspaces yet', noMatch: 'No matching workspaces',
+      add: 'Add', search: 'Search, or paste a folder path', searchShort: 'Search', menu: 'More options', none: 'No workspaces yet', noMatch: 'No matching workspaces',
       all: 'All', running: 'Running', inProject: 'This project', kinds: { 'open-doc': 'Docs', 'open-dashboard': 'Dashboards', 'open-slide': 'Slides', 'open-spreadsheet': 'Sheets', 'open-design-frame': 'Designs' },
       importing: { menu: 'Import a Word file…', busy: 'Importing {name}…', done: 'Imported', doneWarn: 'Imported; {n} Word item(s) could not be kept', failed: 'Import failed; see the log for why', drop: 'Drop to import as a document' },
       items: { show: 'Show contents', hide: 'Hide contents', none: 'Nothing here yet', all: 'Show all {n}', updated: 'Updated just now', updates: '{n} updated' },
+      newWorkspace: 'New workspace', collapseAll: 'Collapse all',
       views: { time: 'By time', folders: 'By folder' },
       groups: { running: 'Running', today: 'Today', week: 'This week', month: 'This month', older: 'Earlier' },
       start: 'Start your first workspace', askAgent: 'Or ask your agent', agentPrompt: 'Create an open-spreadsheet workspace with a budget for this month', addFolder: 'Add an existing folder', byHand: 'Create with a command', copy: 'Copy', copied: 'Copied',
@@ -268,6 +273,8 @@ const PATHS = {
   folder: ['M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z'],
   search: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M20 20l-4-4'],
   chevron: ['M9 6l6 6-6 6'],
+  folderPlus: ['M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 9.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z', 'M12 11v6', 'M9 14h6'],
+  collapse: ['M4 5h16v14H4z', 'M8 12h8'],
   pencil: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
   trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v6', 'M14 11v6'],
   import: ['M12 4v11', 'M7.5 10.5L12 15l4.5-4.5', 'M5 19h14'],
@@ -505,6 +512,8 @@ async function showHome() {
       ...chipChoices.map(({ id, label, color, n }) =>
         menuItem(id === filter ? 'check' : null, [color ? swatch(color) : null, h('span', { class: 'grow' }, label), h('span', { class: 'n' }, String(n))], () => { filter = id; paint(); }, id === filter)),
       chipChoices.length ? h('div', { class: 'menu-sep', role: 'separator' }) : null,
+      menuItem('folderPlus', T.newWorkspace, () => { guideFromList = true; setupCheck(); }),
+      view === 'folders' ? menuItem('collapse', T.collapseAll, collapseAll) : null,
       menuItem(view === 'folders' ? 'clock' : 'tree', T.views[view === 'folders' ? 'time' : 'folders'], () => setView(view === 'folders' ? 'time' : 'folders')),
       menuItem('reload', T.reload, () => reloadList.click()),
     ]);
@@ -512,6 +521,22 @@ async function showHome() {
   menuButton.classList.add('list-menu');
   const viewButton = iconButton(view === 'folders' ? 'clock' : 'tree', view === 'folders' ? T.views.time : T.views.folders, () => setView(view === 'folders' ? 'time' : 'folders'));
   viewButton.classList.add('view-toggle');
+  // A new workspace; and Collapse all, which folds every folder that holds workspaces but leaves
+  // open the ones that only hold folders, so the folder structure stays in sight.
+  const newButton = iconButton('folderPlus', T.newWorkspace, () => { guideFromList = true; setupCheck(); });
+  newButton.classList.add('new-workspace');
+  const collapseAll = () => {
+    foldedDirs.clear();
+    const fold = (node) => {
+      if (node.items.length) foldedDirs.add(node.key);
+      for (const d of node.dirs.values()) fold(d);
+    };
+    for (const node of folderTree(sorted, home)) fold(node);
+    openRows.clear();
+    paint();
+  };
+  const collapseButton = iconButton('collapse', T.collapseAll, collapseAll);
+  collapseButton.classList.add('collapse-all');
   const setView = (v) => {
     view = v;
     try {
@@ -521,7 +546,7 @@ async function showHome() {
     }
     const next = v === 'folders' ? 'time' : 'folders';
     viewButton.replaceChildren(icon(next === 'folders' ? 'tree' : 'clock'));
-    viewButton.title = T.views[next];
+    viewButton.dataset.tip = T.views[next];
     viewButton.setAttribute('aria-label', T.views[next]);
     paint();
   };
@@ -534,6 +559,8 @@ async function showHome() {
         count,
         h('span', { class: 'grow' }),
         h('div', { class: 'zoom' }, listOut, listLevel, listIn),
+        newButton,
+        collapseButton,
         viewButton,
         reloadList,
         menuButton,
@@ -545,6 +572,10 @@ async function showHome() {
     ),
   );
   fitPlaceholder(app.querySelector('.home'), input);
+  for (const b of app.querySelectorAll('.head .icon-btn')) {
+    b.dataset.tip = b.getAttribute('aria-label') ?? '';
+    b.removeAttribute('title');
+  }
 
   // The list, (re)loaded by load(): at first, and when the host says something changed (a
   // workspace tab opened or closed). Repainted only when what it shows changed, and never
@@ -667,6 +698,7 @@ async function showHome() {
       return;
     }
     list.classList.toggle('tree', view === 'folders');
+    collapseButton.hidden = view !== 'folders';
     if (view === 'folders') {
       const folder = (node, depth) => {
         // While searching every folder is open: a hit should never be hidden.
@@ -1108,7 +1140,7 @@ function workspaceRow(w, home, error, caret, badge = '') {
     ),
     // Time and actions share one right-aligned cell: hovering swaps one for the other.
     h('div', { class: 'end' },
-      h('span', { class: 'when', title: w.modifiedAt ? new Date(w.modifiedAt).toLocaleString() : '' }, ago(w.modifiedAt)),
+      h('span', { class: 'when', title: w.modifiedAt ? new Date(w.modifiedAt).toLocaleString() : '' }, agoShort(w.modifiedAt)),
       actions,
     ),
   );
@@ -1134,6 +1166,8 @@ let pickingParent = null;
  */
 const needsGuide = SINGLE ? Promise.resolve(false) : api('/api/setup').then((d) => !d.done, () => false);
 let guiding = false;
+/** The guide was opened from the list's New workspace button: Back on its first step returns there. */
+let guideFromList = false;
 let guideFinished = false;
 const holdForGuide = async () => guiding || (!guideFinished && (await needsGuide));
 
@@ -1187,7 +1221,7 @@ async function setupCheck() {
   const next = setupButton(ST.next, setupKind);
   next.disabled = true;
   setupFrame(1, ST.checkTitle, ST.checkLede, h('div', { class: 'setup-body' }, status, help),
-    [next, setupButton(ST.back, setupWelcome, 'link')]);
+    [next, setupButton(ST.back, () => (guideFromList ? (guiding = false, guideFromList = false, showHome()) : setupWelcome()), 'link')]);
   let tools;
   try {
     tools = await api('/api/setup/check', {});
